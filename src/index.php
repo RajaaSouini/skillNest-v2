@@ -5,13 +5,13 @@ $categories = $pdo->query("SELECT id_categorie , nom_categorie FROM categories o
 $cat = isset($_GET['categorie']) ? (int) $_GET['categorie'] : 0;
 
 if($cat > 0){
-    $stmt = $pdo->prepare("SELECT c.titre_course , c.formateur , c.prix , cat.nom_categorie 
+    $stmt = $pdo->prepare("SELECT c.id_course, c.titre_course , c.formateur , c.prix , cat.nom_categorie 
                     FROM courses c
                     INNER JOIN categories cat ON c.categorie_id = cat.id_categorie 
                     where c.statut = 'publie' and cat.id_categorie = ? order by c.titre_course");
     $stmt->execute([$cat]);
 }else{
-    $stmt = $pdo->query("SELECT c.titre_course , c.formateur , c.prix , cat.nom_categorie 
+    $stmt = $pdo->query("SELECT c.id_course ,c.titre_course , c.formateur , c.prix , cat.nom_categorie 
                     FROM courses c
                     INNER JOIN categories cat ON c.categorie_id = cat.id_categorie 
                     where c.statut = 'publie' order by c.titre_course");
@@ -48,7 +48,11 @@ $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </form>
     <?php foreach($courses as $course): ?>
         <div>
-            <h3>Titre du cours :<?= htmlspecialchars($course['titre_course']) ?></h3>
+            <h3>
+                <a href="cours.php?id=<?= (int) $course['id_course'] ?>">
+                    <?= htmlspecialchars($course['titre_course']) ?>
+                </a>
+            </h3>
             <p><?= htmlspecialchars($course['formateur']) ?> , <?= htmlspecialchars($course['prix']) ?> DH </p>    
             <p>Categorie du cours :<?= htmlspecialchars($course['nom_categorie']) ?></p>
         </div>
