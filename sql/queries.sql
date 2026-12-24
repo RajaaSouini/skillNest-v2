@@ -1,163 +1,55 @@
--- use skillnest;
--- -- Afficher les cours
--- select * from courses;
--- -- Afficher titre, formateur de la table cours
--- select titre,formateur,prix from courses;
--- --Afficher des collones de la table cours avec condition
--- select titre,formateur,prix,statut from courses 
--- where statut = 'publie';
--- SELECT titre,formateur,prix from courses
--- WHERE prix = 0;
--- --double condition using and
--- SELECT titre,langue,niveau from courses WHERE
--- niveau = 'debutant' AND langue = 'fr';
--- --using between
--- SELECT titre,prix from courses where prix BETWEEN 100 and 300 ;
+--les cours publies avec leur categorie
+SELECT c.titre_course , categ.nom_categorie from courses c
+INNER JOIN categories categ on c.categorie_id = categ.id_categorie  WHERE c.statut = "publie";
 
--- SELECT titre,prix from courses where prix BETWEEN 100 and 300 
--- and titre = 'C#';
--- -- using or
--- SELECT titre,langue from courses where langue = 'fr' or langue = 'en';
--- -- using differente requettes avec like
--- SELECT titre from courses where titre LIKE '%C';
--- SELECT titre from courses where titre LIKE 'C%';
--- SELECT titre from courses where titre LIKE '%a%';
--- --using in 
--- SELECT titre from courses where titre in ('Java','Figma');
--- -- order by 
--- SELECT titre,date_publication from courses 
--- ORDER BY date_publication DESC;
+--les lessons d un cours dans l ordre
 
--- SELECT titre,note from courses
--- ORDER BY note DESC LIMIT 5;
--- -- distinct
--- SELECT DISTINCT formateur from courses;
--- UPDATE courses set note = null where categorie_id=2;
--- SELECT titre,note from courses WHERE
--- note is NULL;
--- -- les fonctions d agregations
--- SELECT COUNT(*) from courses WHERE statut = 'publie';
--- SELECT ROUND(AVG(prix),2) as moyenne_total FROM courses ;
--- SELECT SUM(prix) as prix_total from courses;
--- SELECT MAX(prix) from courses;
--- SELECT MIN(prix) from courses;
--- SELECT sum(nombre_inscrits) as total_inscrits from courses;
+SELECT c.titre_course , l.titre_lesson , l.position_lesson from lessons l
+INNER JOIN courses c on l.id_cour = c.id_course where c.id_course =  2 ORDER BY l.position_lesson;
+--mes cours avec ma progression
 
--- SELECT sum(prix) * sum(nombre_inscrits) as chiffre_affaires from courses;
--- SELECT niveau , COUNT(*) as nombre_cours from courses
--- GROUP BY niveau;
--- SELECT formateur , sum(nombre_inscrits) as nombre_inscrits_par_format FROM courses
--- GROUP BY formateur ORDER BY nombre_inscrits_par_format DESC; 
+SELECT u.nom_complet , c.titre_course , e.date_inscription , e.progression 
+FROM enrollments e 
+INNER JOIN users u on e.id_user = u.id_user
+INNER JOIN courses c on e.id_cours = c.id_course
+WHERE u.id_user = 2
+ORDER BY e.date_inscription;
 
--- SELECT formateur , COUNT(*) as nombre_cours from courses
--- where statut = 'publie' GROUP BY formateur  ;
+--Nombre d inscrits par cours 
 
--- SELECT formateur , COUNT(*) as nombre_cours from courses
--- where statut = 'publie' GROUP BY formateur   HAVING COUNT(*) >= 3;
+SELECT c.id_course , c.titre_course , COUNT(e.id_user) as nbr_inscrits
+FROM courses c 
+LEFT JOIN enrollments e on e.id_cours = c.id_course 
+GROUP BY c.id_course
+ORDER BY nbr_inscrits DESC;
 
--- --Intersection
--- SELECT * from apprenants 
--- INNER join inscription on apprenants.id_apprenant = inscription.id_appr ;
+--duree total des leçons de chaque cours 
+SELECT c.id_course , c.titre_course, sum(l.duration_minutes) as duree_total_minutes
+FROM courses c RIGHT JOIN lessons l 
+on l.id_cour = c.id_course 
+GROUP BY c.id_course 
+ORDER BY duree_total_minutes DESC;
 
--- --left join 
--- SELECT * from apprenants 
--- LEFT JOIN inscription on apprenants.id_apprenant = inscription.id_appr;
+SELECT c.id_course , c.titre_course, sum(l.duration_minutes) as duree_total_minutes
+FROM courses c LEFT JOIN lessons l 
+on l.id_cour = c.id_course 
+GROUP BY c.id_course 
+ORDER BY duree_total_minutes DESC;
 
--- --right join 
--- SELECT * from apprenants 
--- RIGHT join inscription on apprenants.id_apprenant = inscription.id_appr;
+--Apprenants inscrits à au moins 2 cours 
+SELECT u.id_user , u.nom_complet , COUNT(e.id_cours) as nbr_cours
+FROM users u 
+INNER JOIN enrollments e on e.id_user = u.id_user
+GROUP BY u.id_user 
+HAVING COUNT(e.id_cours) >= 2
+ORDER BY nbr_cours DESC;
 
--- --full outer join (union)
-
--- SELECT * from apprenants
--- RIGHT JOIN inscription ON apprenants.id_apprenant = inscription.id_appr
--- UNION
--- SELECT * from apprenants
--- LEFT JOIN inscription ON apprenants.id_apprenant = inscription.id_appr;
-
--- -- left exclusif a sans b
-
--- SELECT * FROM apprenants 
--- left JOIN inscription on apprenants.id_apprenant = inscription.id_appr 
--- where inscription.id_appr is null ;
-
--- -- right exclusif b sans a
-
--- SELECT * FROM apprenants
--- RIGHT JOIN inscription on apprenants.id_apprenant = inscription.id_appr
--- WHERE apprenants.id_apprenant is null;
-
--- -- full exclusif 
-
--- SELECT * FROM apprenants
--- LEFT JOIN inscription ON apprenants.id_apprenant = inscription.id_appr
--- WHERE inscription.id_appr IS NULL
--- UNION
--- SELECT * FROM apprenants
--- RIGHT JOIN inscription ON apprenants.id_apprenant = inscription.id_appr
--- WHERE apprenants.id_apprenant IS NULL;
-
--- --cross join 
--- SELECT * FROM apprenants CROSS JOIN inscription;
-
--- -- chercher les cours de Nada
--- SELECT * from apprenants 
--- INNER JOIN inscription on apprenants.id_apprenant = inscription.id_appr
--- where apprenants.nom_complet = "Nada Ouazzani"; 
-
--- -- les inscrits au cour 2 
-
--- SELECT nom_complet from apprenants
--- INNER JOIN inscription on apprenants.id_apprenant = inscription.id_appr
--- where inscription.id_cours = 2 ;
-
--- -- les inscriptions depuis 1 er septembre 2026 
-
--- SELECT nom_complet from apprenants 
--- INNER JOIN inscription on apprenants.id_apprenant = inscription.id_appr
--- where inscription.date_inscription >= '2026-09-01';
-
--- -- les apprenants sans age rensigné 
-
--- SELECT nom_complet , age from apprenants
--- INNER join inscription on apprenants.id_apprenant = inscription.id_appr
--- where age is null ;
-
--- -- le nombre d inscription de chaque apprenant 
-
--- SELECT a.nom_complet , COUNT(i.id_cours) as nbr_inscriptions 
--- from apprenants a 
--- INNER JOIN inscription i on a.id_apprenant = i.id_appr
--- group by a.nom_complet ;
-
-
--- SELECT a.nom_complet, COUNT(i.id_cours) AS nb_inscriptions
--- FROM apprenants a
--- LEFT JOIN inscription i ON a.id_apprenant = i.id_appr
--- GROUP BY a.id_apprenant, a.nom_complet;
-
--- -- ceux qui ont les 5 nombreux inscriptions 
--- SELECT a.nom_complet , COUNT(i.id_cours) as nbr_inscr
--- FROM apprenants a 
--- INNER JOIN inscription i on a.id_apprenant = i.id_appr
--- GROUP BY a.nom_complet 
--- ORDER BY nbr_inscr DESC LIMIT 5 ;
-
--- -- au moins 3 inscriptions 
-
--- SELECT a.nom_complet , COUNT(i.id_cours) as nbr_inscr
--- FROM apprenants a 
--- INNER JOIN inscription i on a.id_apprenant = i.id_appr
--- GROUP BY a.nom_complet HAVING nbr_inscr >= 3 ;
-
--- -- la derniere inscription de chaque apprenant 
-
--- SELECT a.nom_complet , max(i.date_inscription) as derrniere_inscription
--- FROM apprenants a 
--- INNER JOIN inscription i on a.id_apprenant = i.id_appr
--- GROUP BY a.nom_complet ;
-
--- SELECT a.nom_complet, MAX(i.date_inscription) AS derniere_inscription
--- FROM apprenants a
--- LEFT JOIN inscription i ON a.id_apprenant = i.id_appr
--- GROUP BY a.id_apprenant, a.nom_complet;
+--count v1 au nombre reel d inscription 
+SELECT c.id_course, c.titre_course,
+c.students_count AS students_count_v1,
+COUNT(e.id_user) AS inscrits_reels,
+c.students_count - COUNT(e.id_user) AS ecart
+FROM courses AS c
+LEFT JOIN enrollments AS e ON e.id_cours = c.id_course
+GROUP BY c.id_course, c.titre_course, c.students_count
+ORDER BY c.id_course;

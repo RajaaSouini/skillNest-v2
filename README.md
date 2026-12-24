@@ -8,6 +8,8 @@ stopper : docker compose down -v
 recreer et demarrer : docker compose up -d
 lister : docker compose ps
 
+docker compose exec db mysql -uroot -proot123 skillnest-v2
+
 ## Concepltion 
 ### Diagramme de cas d'utilisation 
 
