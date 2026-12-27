@@ -32,11 +32,7 @@ if($course){
     <header class="sticky top-0 z-10 border-b border-white/10 bg-slate-950/80 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
             <a href="index.php" class="text-xl font-extrabold tracking-tight text-white">Skill<span class="text-cyan-400">nest</span></a>
-            <nav class="flex items-center gap-5">
-                <a href="index.php" class="text-sm font-semibold text-slate-300 transition hover:text-cyan-300">Nos cours</a>
-                <a href="connexion.php" class="text-sm font-semibold text-slate-300 transition hover:text-cyan-300">Connexion</a>
-                <a href="inscription.php" class="rounded-xl bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">Créer un compte</a>
-            </nav>
+            <?php require_once __DIR__ . '/includes/nav.php'; ?>
         </div>
     </header>
 

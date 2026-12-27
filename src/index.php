@@ -36,11 +36,7 @@ $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <body class="mx-auto grid min-h-screen max-w-6xl grid-cols-1 content-start gap-6 bg-slate-950 px-4 py-10 text-slate-200 sm:grid-cols-2 lg:grid-cols-3">
     <header class="col-span-full flex items-center justify-between rounded-2xl bg-slate-900 px-6 py-4 shadow-sm ring-1 ring-white/10">
         <a href="?" class="text-xl font-extrabold tracking-tight text-white">Skill<span class="text-cyan-400">nest</span></a>
-        <nav class="flex items-center gap-5">
-            <a href="index.php" class="text-sm font-semibold text-slate-300 transition hover:text-cyan-300">Nos cours</a>
-            <a href="connexion.php" class="text-sm font-semibold text-slate-300 transition hover:text-cyan-300">Connexion</a>
-            <a href="inscription.php" class="rounded-xl bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300">Créer un compte</a>
-        </nav>
+        <?php require_once __DIR__ . '/includes/nav.php'; ?>
     </header>
     <section class="col-span-full rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950 px-6 py-20 text-center ring-1 ring-white/10 sm:px-12 sm:py-28">
         <p class="text-sm font-semibold uppercase tracking-widest text-cyan-400">Plateforme de formation en ligne</p>
