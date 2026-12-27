@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once __DIR__ . '/config/database.php';
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : 0 ;
@@ -17,6 +18,25 @@ if($course){
             from lessons where id_cour = ? order by position_lesson");
     $stmt->execute([$id]);
     $lessons = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+$message = '';
+$typeMessage = '';
+$peutSinscrire = isset($_SESSION['user_id']) && $_SESSION['role'] === 'apprenant';
+
+if($course && $peutSinscrire && $_SERVER['REQUEST_METHOD'] === 'POST'){
+    $stmt = $pdo->prepare("SELECT 1 from enrollments where id_user = ? and id_cours = ?");
+    $stmt->execute([$_SESSION['user_id'] , $id]);
+
+    if($stmt ->fetch()){
+        $message = 'vous etes deja inscrit à ce cours';
+        $typeMessage = 'erreur';
+    }else{
+        $stmt = $pdo->prepare("INSERT INTO enrollments (id_user, id_cours) VALUES (?, ?)");
+        $stmt->execute([$_SESSION['user_id'] , $id]);
+        $message = 'inscription reussite';
+        $typeMessage = 'succes';
+    }
 }
 ?>
 
@@ -85,6 +105,20 @@ if($course){
                 <p class="text-sm text-slate-400">Prix du cours</p>
                 <p class="mt-1 text-4xl font-extrabold text-white"><?= htmlspecialchars($course['prix']) ?> <span class="text-lg text-cyan-400">DH</span></p>
 
+                <?php if ($message !== ''): ?>
+                    <div class="mt-4 rounded-xl px-4 py-3 text-sm ring-1 <?= $typeMessage === 'succes' ? 'bg-emerald-500/10 text-emerald-300 ring-emerald-400/40' : 'bg-amber-500/10 text-amber-300 ring-amber-400/40' ?>">
+                        <?= htmlspecialchars($message) ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($peutSinscrire): ?>
+                    <form method="post" class="mt-4">
+                        <button type="submit" class="w-full rounded-xl bg-cyan-400 px-6 py-3 font-semibold text-slate-950 transition hover:bg-cyan-300 active:scale-95">S'inscrire à ce cours</button>
+                    </form>
+                <?php elseif (!isset($_SESSION['user_id'])): ?>
+                    <a href="connexion.php" class="mt-4 block rounded-xl bg-cyan-400 px-6 py-3 text-center font-semibold text-slate-950 transition hover:bg-cyan-300">Se connecter pour s'inscrire</a>
+                <?php endif; ?>
+                
                 <dl class="mt-6 divide-y divide-white/10 border-t border-white/10 text-sm">
                     <div class="flex justify-between gap-4 py-3">
                         <dt class="text-slate-400">Niveau</dt>
